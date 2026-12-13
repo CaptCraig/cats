@@ -1,0 +1,25 @@
+Cats — collinear sight-lines through three hanging catenaries
+Copyright (c) 2026 Craig H. Nelson. All rights reserved.
+
+Author:  Craig H. Nelson
+Site:    https://captcraig.net
+GitHub:  https://github.com/CaptCraig
+
+This software and its accompanying design, mathematics, text, and artwork
+(the "Work") are the original creation of Craig H. Nelson. The concept dates
+to photographs taken June 26, 2024; the Work was authored in 2026.
+
+ALL RIGHTS RESERVED.
+
+No permission is granted to any person to copy, use, modify, merge, publish,
+distribute, sublicense, host, or sell the Work or any portion of it, in any
+form, by any means, without the prior written permission of the author.
+
+Viewing the Work in a web browser as served from the author's website is
+permitted. Saving, extracting, or reusing its source code, in whole or in
+part, is not.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE WORK OR THE
+USE OR OTHER DEALINGS IN THE WORK.
