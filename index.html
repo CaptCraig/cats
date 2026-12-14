@@ -110,6 +110,12 @@ font-size:11px;color:var(--dim);text-align:left;font-variant-numeric:tabular-num
 flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:17px;text-align:center;padding:30px} }
 .flash{animation:flash .9s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,209,102,.9)}100%{box-shadow:0 0 0 18px rgba(255,209,102,0)}}
+body.card{overflow:hidden;background:#0d0e10}
+body.card header, body.card aside, body.card #viewTag, body.card #stereoBtn,
+body.card #modeBtn, body.card #viewBottom, body.card footer{display:none !important}
+body.card main{margin:0;padding:0;display:block}
+body.card .viewwrap{max-width:none;margin:0;width:100vw;height:100vh}
+body.card #view{width:100vw;height:100vh;border-radius:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -281,6 +287,7 @@ flex-direction:column;align-items:center;justify-content:center;gap:14px;font-si
 <li><b>Solid:</b> a closed sheet turns solid at mid-sweep, and can be saved as an STL file for 3D printing. <b>Solid</b> off traces straight through with just the lines.</li>
 </ul>
 <h2>Why sheets?</h2>
+<p>Each sheet is a <b>ruled surface</b>: a surface that can be swept out entirely by straight lines.</p>
 <p><b>What counts as one sheet.</b> Think of each line as a thin rod. Within one sheet, you can always slip another rod between two neighbors, and as the rods get thinner, neighbors become nearly the same line in both position and direction: the sheet is a smooth surface whose tangent plane turns continuously. Two different sheets can share a line (a few special lines lie flat in one tube's own plane and meet that tube twice), but there the two surfaces cross at a finite angle, and no thinning of the rods ever closes it. So a sheet is a family of lines you can walk along in tiny steps without the tangent plane ever jumping. It ends only where its lines run off a tube's end at the ceiling. The game finds sheets exactly this way, tracing each one step by step. Most ceilings have two or three sheets, and now and then four.</p>
 <p>The simplest case is easy to see. Replace the three tubes with three straight rods, none parallel and none touching. Every line that touches all three rods lies on one smooth surface, the waisted shape of a cooling tower:</p>
 <canvas id="hyper" width="560" height="340"></canvas>
@@ -608,6 +615,7 @@ const midGroups=()=>{ const T=getTrips(), c=[0,0,0]; for(let k=0;k<T.n;k++) c[mi
 let foundPts=[], misses=0, solCount=new Map(), showAll=false, showSheets=false, trips=null;
 const PHONE=/[?&]phone\b/.test(location.search) || location.hash==="#phone" || (Math.min(screen.width,screen.height)<=500 && matchMedia("(pointer:coarse)").matches);
 if(PHONE){ document.body.classList.add("phone"); document.documentElement.style.scrollbarGutter="auto"; }
+const CARD = location.hash==="#card";
 const UNLOCK_RINGS=1, FORCE_REVEAL=/[?&]reveal\b/.test(location.search)||PHONE;
 const stats=document.getElementById("stats"), allBtn=document.getElementById("all"), sheetBtn=document.getElementById("sheets");
 const doneRings=()=>[...solCount].filter(([k,n])=>n>0&&(found.get(k)?.size||0)===n).map(([k])=>+k);
@@ -1719,6 +1727,52 @@ if(window.visualViewport) visualViewport.addEventListener("scroll",()=>{ if(visu
 }
 const PHONE_BY_HASH=location.hash==="#phone";
 window.addEventListener("hashchange",()=>{ if((location.hash==="#phone")!==PHONE_BY_HASH) location.reload(); });
+function cardSetup(){
+document.body.classList.add("card");
+newCeiling(55); r=14; rIn.value=r;
+showAll=false; showSheets=false; sheetSel=-1; spot=-1; tailsCut=false;
+const CSOLS=ringTrips(getEngine(),r,EYE);
+const CYCLE=15000, FLASH=0.09;
+const title=new Image(); let titleReady=false;
+title.onload=()=>{ titleReady=true; }; title.src="cats-gold.png";
+let tailPos=null, titleBox=null, running=true, laidOut=false;
+const dpr=()=>window.devicePixelRatio||1;
+function encounterPos(sol){ const keep=th; th=sol.th; draw(); const q=proj(eyeAt(r,th),sceneK()[0].P(sol.x[0])); th=keep; return q; }
+const TIPX=0.95, TIPY=0.60;
+function layout(){
+if(!titleReady) return;
+const Wd=view.width, Hd=view.height;
+const tw=Math.min(Wd*0.46, 520*dpr()), th2=tw*title.height/title.width;
+let bx=Wd*0.02, by=Hd*0.05;
+const tipX=bx+TIPX*tw, tipY=by+TIPY*th2;
+let best=null;
+for(const sol of CSOLS){ const q=encounterPos(sol); if(!q) continue;
+const dd=Math.hypot(q[0]-tipX,q[1]-tipY); if(!best||dd<best.dd) best={q,dd}; }
+if(best){ bx+=best.q[0]-tipX; by+=best.q[1]-tipY; }
+titleBox={x:bx,y:by,w:tw,h:th2};
+}
+function frame(now){
+if(!running){ requestAnimationFrame(frame); return; }
+th=((now%CYCLE)/CYCLE)*2*Math.PI; draw();
+if(!laidOut && titleReady){ layout(); laidOut=true; }
+const E=eyeAt(r,th);
+for(const sol of CSOLS){ const d=Math.abs(angDiff(th,sol.th)); if(d>FLASH) continue;
+const q=proj(E,sceneK()[0].P(sol.x[0])); if(!q) continue;
+const a=1-d/FLASH, R=(5+7*a)*dpr();
+vx.save(); vx.globalCompositeOperation="lighter";
+const g=vx.createRadialGradient(q[0],q[1],0,q[0],q[1],R*2.2);
+g.addColorStop(0,"rgba(255,226,140,"+(0.9*a)+")"); g.addColorStop(1,"rgba(255,226,140,0)");
+vx.fillStyle=g; vx.beginPath(); vx.arc(q[0],q[1],R*2.2,0,7); vx.fill();
+vx.fillStyle="rgba(255,245,210,"+a+")"; vx.beginPath(); vx.arc(q[0],q[1],R*0.5,0,7); vx.fill();
+vx.restore(); }
+if(titleReady && titleBox) vx.drawImage(title,titleBox.x,titleBox.y,titleBox.w,titleBox.h);
+requestAnimationFrame(frame);
+}
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){ th=0; draw(); if(titleReady) layout(); return; }
+new IntersectionObserver(es=>{ running=es[0].isIntersecting; }).observe(view);
+window.addEventListener("resize",()=>{ laidOut=false; });
+requestAnimationFrame(frame);
+}
 { const q=location.search, m=q.match(/[?&]ceiling=(\d+)/); newCeiling(m?+m[1]:undefined);
 const rm=q.match(/[?&]room=(\d+)/), k=q.match(/[?&]kind=(\w+)/);
 if(rm && (store.get("cats:roomOpen")==="1"||FORCE_REVEAL)){
@@ -1729,6 +1783,7 @@ if(/[?&]face=carousel/.test(q)) trio.face="carousel";
 document.getElementById("trioFace").textContent = trio.face==="spokes" ? "Facing: spokes (planes through the middle)" : "Facing: carousel (facing the middle)"; }
 if(k&&(SHAPES[k[1]]||k[1]==="mix"||k[1]==="tower"||k[1]==="trio")){ roomKind=k[1]; kindSel.value=roomKind; } if(/[?&]tilt=1/.test(q)) roomTilted=true;
 catsPos={r,th,showSheets,sheetSel}; mode="room"; newRoom(+rm[1]); } }
+if(CARD) cardSetup();
 }
 </script>
 </body>
