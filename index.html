@@ -615,7 +615,7 @@ const midGroups=()=>{ const T=getTrips(), c=[0,0,0]; for(let k=0;k<T.n;k++) c[mi
 let foundPts=[], misses=0, solCount=new Map(), showAll=false, showSheets=false, trips=null;
 const PHONE=/[?&]phone\b/.test(location.search) || location.hash==="#phone" || (Math.min(screen.width,screen.height)<=500 && matchMedia("(pointer:coarse)").matches);
 if(PHONE){ document.body.classList.add("phone"); document.documentElement.style.scrollbarGutter="auto"; }
-const APPVER = "1.0";
+const APPVER = "1.1";
 const CARD = location.hash==="#card";
 let cardDX = 0;
 let cardDY = 0;
@@ -1733,6 +1733,9 @@ const PHONE_BY_HASH=location.hash==="#phone";
 window.addEventListener("hashchange",()=>{ if((location.hash==="#phone")!==PHONE_BY_HASH) location.reload(); });
 function cardSetup(){
 document.body.classList.add("card");
+{ const vt=document.createElement("div"); vt.textContent="v"+APPVER;
+vt.style.cssText="position:fixed;right:9px;bottom:7px;z-index:10;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:rgba(232,217,162,0.8);text-shadow:0 1px 2px rgba(0,0,0,.75);pointer-events:none";
+document.body.appendChild(vt); }
 const SEEDS=[[67,20],[163,20],[236,20],[226,18],[172,18]];
 let idx=0; try{ idx=(parseInt(store.get("cats:card")||"0",10)||0)%SEEDS.length; store.set("cats:card",String((idx+1)%SEEDS.length)); }catch(e){}
 const SEED=SEEDS[idx][0]; newCeiling(SEED); setR(SEEDS[idx][1]);
@@ -1770,8 +1773,6 @@ vx.fillStyle=g; vx.beginPath(); vx.arc(q[0],q[1],R*2.2,0,7); vx.fill();
 vx.fillStyle="rgba(255,245,210,"+a+")"; vx.beginPath(); vx.arc(q[0],q[1],R*0.5,0,7); vx.fill();
 vx.restore(); }
 if(titleReady && titleBox) vx.drawImage(title,titleBox.x,titleBox.y,titleBox.w,titleBox.h);
-vx.save(); vx.font=(11*dpr())+"px ui-monospace, SFMono-Regular, Menlo, monospace"; vx.textAlign="right"; vx.textBaseline="bottom";
-vx.fillStyle="rgba(230,215,160,0.45)"; vx.fillText("v"+APPVER, view.width-14*dpr(), view.height-9*dpr()); vx.restore();
 requestAnimationFrame(frame);
 }
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){ th=0; draw(); if(titleReady) layout(); return; }
