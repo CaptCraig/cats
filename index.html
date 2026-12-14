@@ -300,7 +300,7 @@ body.card #view{width:100vw;height:100vh;border-radius:0;pointer-events:none}
 <li><b>1896:</b> Engineer Vladimir Shukhov builds the first hyperboloid towers from straight iron bars, starting with a water tower in Nizhny Novgorod. The same idea later shapes power-station cooling towers.</li>
 </ul>
 <p><b>Where Cats fits in.</b> Cats adds no new mathematics, but it was a voyage of discovery. In 2024, at the end of his gym workouts, Capt. Craig would lie back on an exercise ball under a light fixture of three LED tubes hanging as catenaries; he photographed it on June 26, 2024. Lying on the ball, he glimpsed pieces of the sheets before he knew what they were: the spots where the three tubes lined up shifted as he moved, which hinted that the answers weren't single points but whole surfaces. In 2026, Capt. Craig and Claude, an AI, built Cats to find out. The sheets were there.</p>
-<p class="cap" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">© 2026 Craig H. Nelson · captcraig.net · All rights reserved.</p>
+<p class="cap" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">© 2026 Craig H. Nelson · captcraig.net · All rights reserved. · <span id="appver"></span></p>
 </dialog>
 <script>
 const CEIL = 24;
@@ -615,6 +615,7 @@ const midGroups=()=>{ const T=getTrips(), c=[0,0,0]; for(let k=0;k<T.n;k++) c[mi
 let foundPts=[], misses=0, solCount=new Map(), showAll=false, showSheets=false, trips=null;
 const PHONE=/[?&]phone\b/.test(location.search) || location.hash==="#phone" || (Math.min(screen.width,screen.height)<=500 && matchMedia("(pointer:coarse)").matches);
 if(PHONE){ document.body.classList.add("phone"); document.documentElement.style.scrollbarGutter="auto"; }
+const APPVER = "1.0";
 const CARD = location.hash==="#card";
 let cardDX = 0;
 let cardDY = 0;
@@ -1653,6 +1654,7 @@ const about=document.getElementById("about"), hyper=document.getElementById("hyp
 let spinning=false;
 document.getElementById("aboutBtn").addEventListener("click",()=>{ about.showModal(); if(!spinning){ spinning=true; spin(); } });
 document.getElementById("aboutClose").addEventListener("click",()=>about.close());
+{ const _v=document.getElementById("appver"); if(_v) _v.textContent="v"+APPVER; }
 about.addEventListener("click",e=>{ if(e.target===about) about.close(); });
 let spinA=0;
 function spin(){
@@ -1737,7 +1739,7 @@ const SEED=SEEDS[idx][0]; newCeiling(SEED); setR(SEEDS[idx][1]);
 showAll=false; showSheets=false; sheetSel=-1; spot=-1; tailsCut=false;
 mag=1.0;
 cardDX=0.12;
-cardDY=0.05;
+cardDY=0.20;
 const CSOLS=ringTrips(getEngine(),r,EYE);
 const FLASH=0.07, OF=2*Math.PI/16, OS=2*Math.PI/180, SW=0.28;
 const title=new Image(); let titleReady=false;
@@ -1768,6 +1770,8 @@ vx.fillStyle=g; vx.beginPath(); vx.arc(q[0],q[1],R*2.2,0,7); vx.fill();
 vx.fillStyle="rgba(255,245,210,"+a+")"; vx.beginPath(); vx.arc(q[0],q[1],R*0.5,0,7); vx.fill();
 vx.restore(); }
 if(titleReady && titleBox) vx.drawImage(title,titleBox.x,titleBox.y,titleBox.w,titleBox.h);
+vx.save(); vx.font=(11*dpr())+"px ui-monospace, SFMono-Regular, Menlo, monospace"; vx.textAlign="right"; vx.textBaseline="bottom";
+vx.fillStyle="rgba(230,215,160,0.45)"; vx.fillText("v"+APPVER, view.width-14*dpr(), view.height-9*dpr()); vx.restore();
 requestAnimationFrame(frame);
 }
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){ th=0; draw(); if(titleReady) layout(); return; }
