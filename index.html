@@ -1740,7 +1740,7 @@ const CSOLS=ringTrips(getEngine(),r,EYE);
 const FLASH=0.07, OF=2*Math.PI/16, OS=2*Math.PI/180, SW=0.28;
 const title=new Image(); let titleReady=false;
 title.onload=()=>{ titleReady=true; }; title.src="cats-gold.png";
-let titleBox=null, running=true, last=0;
+let titleBox=null, running=true, pageVis=true, last=0;
 const dpr=()=>window.devicePixelRatio||1;
 function layout(){
 if(!titleReady) return;
@@ -1748,7 +1748,7 @@ const Wd=view.width, Hd=view.height, tw=Math.min(Wd*0.30, 320*dpr());
 titleBox={x:Wd*0.03, y:Hd*0.04, w:tw, h:tw*title.height/title.width};
 }
 function frame(now){
-if(!running){ last=0; requestAnimationFrame(frame); return; }
+if(!(running&&pageVis)){ last=0; requestAnimationFrame(frame); return; }
 if(!last) last=now;
 const dt=Math.min(0.05,(now-last)/1000); last=now;
 let d=Infinity; for(const sol of CSOLS){ const a=Math.abs(angDiff(th,sol.th)); if(a<d) d=a; }
@@ -1770,6 +1770,7 @@ requestAnimationFrame(frame);
 }
 if(matchMedia("(prefers-reduced-motion: reduce)").matches){ th=0; draw(); if(titleReady) layout(); return; }
 new IntersectionObserver(es=>{ running=es[0].isIntersecting; }).observe(view);
+window.addEventListener("message",e=>{ if(e&&e.data&&e.data.cats){ pageVis=(e.data.cats==="play"); if(pageVis) last=0; } });
 window.addEventListener("resize",()=>{ titleBox=null; });
 requestAnimationFrame(frame);
 }
