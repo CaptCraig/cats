@@ -616,6 +616,7 @@ let foundPts=[], misses=0, solCount=new Map(), showAll=false, showSheets=false, 
 const PHONE=/[?&]phone\b/.test(location.search) || location.hash==="#phone" || (Math.min(screen.width,screen.height)<=500 && matchMedia("(pointer:coarse)").matches);
 if(PHONE){ document.body.classList.add("phone"); document.documentElement.style.scrollbarGutter="auto"; }
 const CARD = location.hash==="#card";
+let cardDX = 0;
 const UNLOCK_RINGS=1, FORCE_REVEAL=/[?&]reveal\b/.test(location.search)||PHONE;
 const stats=document.getElementById("stats"), allBtn=document.getElementById("all"), sheetBtn=document.getElementById("sheets");
 const doneRings=()=>[...solCount].filter(([k,n])=>n>0&&(found.get(k)?.size||0)===n).map(([k])=>+k);
@@ -1097,7 +1098,7 @@ if(rr!==r){ _extOld[key]=val; return val; }
 _ext={key,val}; return val;
 }
 function drawScene(vx,W,Hh,dpr,shift){
-const cx=W/2, cy=Hh/2, R=W/2-14*dpr, E0=eyeAt(r,th);
+const cx=W/2 + (CARD?cardDX*W:0), cy=Hh/2, R=W/2-14*dpr, E0=eyeAt(r,th);
 const cam0=makeCam(E0), fr=ringFrame();
 const side=PHONE?W:Math.min(W,Hh), S=(side/2-22*dpr)/fr.half*mag, yc=fr.yc+panV; lastS=S;
 const E=[E0[0]+shift*cam0.rt[0], E0[1]+shift*cam0.rt[1], E0[2]+shift*cam0.rt[2]];
@@ -1375,7 +1376,7 @@ document.getElementById("trioRows").style.display = roomKind==="trio" ? "" : "no
 const lim=r===0?"r = 0: directly under the center. θ turns you in place.":""; statusEl.textContent=lim; }
 fitStatus();
 try{ drawView(); }catch(e){ console.error(e); }
-if(!PHONE){ try{ drawPlan(); }catch(e){ console.error(e); } } else phoneSync();
+if(CARD){ } else if(!PHONE){ try{ drawPlan(); }catch(e){ console.error(e); } } else phoneSync();
 }
 const _fsCtx=document.createElement("canvas").getContext("2d"); let _fsKey="";
 function fitStatus(){
@@ -1729,11 +1730,12 @@ const PHONE_BY_HASH=location.hash==="#phone";
 window.addEventListener("hashchange",()=>{ if((location.hash==="#phone")!==PHONE_BY_HASH) location.reload(); });
 function cardSetup(){
 document.body.classList.add("card");
-const SEEDS=[[55,14],[8,14],[33,16],[74,14],[62,16]];
+const SEEDS=[[67,20],[163,20],[236,20],[226,18],[172,18]];
 let idx=0; try{ idx=(parseInt(store.get("cats:card")||"0",10)||0)%SEEDS.length; store.set("cats:card",String((idx+1)%SEEDS.length)); }catch(e){}
-const SEED=SEEDS[idx][0]; newCeiling(SEED); r=SEEDS[idx][1]; rIn.value=r;
+const SEED=SEEDS[idx][0]; newCeiling(SEED); setR(SEEDS[idx][1]);
 showAll=false; showSheets=false; sheetSel=-1; spot=-1; tailsCut=false;
 mag=1.3;
+cardDX=0.12;
 const CSOLS=ringTrips(getEngine(),r,EYE);
 const FLASH=0.07, OF=2*Math.PI/20, OS=2*Math.PI/200, SW=0.30;
 const title=new Image(); let titleReady=false;
