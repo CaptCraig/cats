@@ -1,0 +1,8 @@
+# Readable source master — never published
+index.src.html
+# Local working files
+cats.txt
+cats-help-new.txt
+cats-card.jpg
+Claude outputs/
+.DS_Store
