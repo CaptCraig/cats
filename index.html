@@ -615,7 +615,7 @@ const midGroups=()=>{ const T=getTrips(), c=[0,0,0]; for(let k=0;k<T.n;k++) c[mi
 let foundPts=[], misses=0, solCount=new Map(), showAll=false, showSheets=false, trips=null;
 const PHONE=/[?&]phone\b/.test(location.search) || location.hash==="#phone" || (Math.min(screen.width,screen.height)<=500 && matchMedia("(pointer:coarse)").matches);
 if(PHONE){ document.body.classList.add("phone"); document.documentElement.style.scrollbarGutter="auto"; }
-const APPVER = "1.1";
+const APPVER = "1.2";
 const CARD = location.hash==="#card";
 let cardDX = 0;
 let cardDY = 0;
@@ -1740,6 +1740,7 @@ const SEEDS=[[67,20],[163,20],[236,20],[226,18],[172,18]];
 let idx=0; try{ idx=(parseInt(store.get("cats:card")||"0",10)||0)%SEEDS.length; store.set("cats:card",String((idx+1)%SEEDS.length)); }catch(e){}
 const SEED=SEEDS[idx][0]; newCeiling(SEED); setR(SEEDS[idx][1]);
 showAll=false; showSheets=false; sheetSel=-1; spot=-1; tailsCut=false;
+stereo=false; cross=false; solidOn=true; nodesOn=true; traceOn=false;
 mag=1.0;
 cardDX=0.12;
 cardDY=0.20;
